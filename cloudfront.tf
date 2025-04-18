@@ -1,6 +1,6 @@
 resource "aws_cloudfront_distribution" "distribution" {
   count           = var.use_cloudfront ? var.enable_load_balancer ? 1 : 0 : 0
-  aliases         = var.service_fqdn == "" ? [] : [var.service_fqdn]
+  aliases         = var.service_fqdns
   comment         = var.family
   enabled         = true
   is_ipv6_enabled = true

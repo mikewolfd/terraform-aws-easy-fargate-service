@@ -348,9 +348,14 @@ variable "route53_allow_overwrite" {
   description = "Optional; Set the 'allow_overwrite' property of the route53 record.  Defaults to `false`.  If `true`, there will be no `terraform import` necessary for pre-existing records."
   default     = false
 }
-variable "service_fqdn" {
-  type        = string
+variable "service_fqdns" {
+  type        = list(string)
   description = "Optional; Fully qualified domain name (www.example.com) you wish to use for your service. Must be valid against the ACM cert provided. Required if `certificate_arn` is set."
+  default     = []
+}
+variable "host_redirect_fqdn" {
+  type        = string
+  description = "Optional; The fully qualified domain name (www.example.com) you wish to use for your service. "
   default     = ""
 }
 

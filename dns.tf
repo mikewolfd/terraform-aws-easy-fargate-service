@@ -1,7 +1,7 @@
 resource "aws_route53_record" "dns" {
-  count   = var.hosted_zone_id != "" && var.service_fqdn != "" ? var.enable_load_balancer ? 1 : 0 : 0
+  for_each = var.hosted_zone_id != "" && length(var.service_fqdns) > 0 ? var.enable_load_balancer ? toset(var.service_fqdns) : [] : []
   zone_id = var.hosted_zone_id
-  name    = var.service_fqdn
+  name    = each.value
   type    = "A"
   alias {
     name                   = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].domain_name : aws_lb.alb.0.dns_name
@@ -12,9 +12,9 @@ resource "aws_route53_record" "dns" {
 }
 
 resource "aws_route53_record" "dns_ipv6" {
-  count   = var.ipv6 && var.hosted_zone_id != "" && var.service_fqdn != "" ? var.enable_load_balancer ? 1 : 0 : 0
+  for_each = var.ipv6 && var.hosted_zone_id != "" && length(var.service_fqdns) > 0 ? var.enable_load_balancer ? toset(var.service_fqdns) : [] : []
   zone_id = var.hosted_zone_id
-  name    = var.service_fqdn
+  name    = each.value
   type    = "AAAA"
   alias {
     name                   = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].domain_name : aws_lb.alb.0.dns_name

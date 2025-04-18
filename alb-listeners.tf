@@ -1,14 +1,15 @@
 locals {
   listener = {
-    http          = { port = 80, protocol = "HTTP", action = { type = "forward" }, ssl_policy = null }
-    http_redirect = { port = 80, protocol = "HTTP", action = { type = "redirect", port = 443, protocol = "HTTPS" }, ssl_policy = null }
-    https         = { port = 443, protocol = "HTTPS", action = { type = "forward" }, ssl_policy = null }
+    http           = { port = 80, protocol = "HTTP", action = { type = "forward" }, ssl_policy = null }
+    http_redirect  = { port = 80, protocol = "HTTP", action = { type = "redirect", port = 443, protocol = "HTTPS" }, ssl_policy = null }
+    https_redirect = { port = 443, protocol = "HTTPS", action = { type = "redirect", host = var.host_redirect_fqdn }, ssl_policy = null, condition = { http_header = { http_header_name = "host", values = [for host in var.service_fqdns : host if host != var.host_redirect_fqdn] } } }
+    https          = { port = 443, protocol = "HTTPS", action = { type = "forward" }, ssl_policy = null, condition = { http_header = { http_header_name = "host", values = [for host in var.service_fqdns : host if host == var.host_redirect_fqdn] } } }
   }
   # when a listener configuration is not provided then we will set some defaults
   # - if a certificate(s) is not provided then we will simply forward port 80 traffic to the target
   # - if a certificate(s) is provided then port 80 will redirect traffic to port 443 which will forward traffic to the target
   normalized_listeners = [for listener in var.listeners : merge({ ssl_policy = null }, listener)]
-  listeners            = !local.listener_provided && !local.cert_provided ? [local.listener.http] : !local.listener_provided && local.cert_provided ? [local.listener.http_redirect, local.listener.https] : local.normalized_listeners
+  listeners            = !local.listener_provided && !local.cert_provided ? [local.listener.http] : !local.listener_provided && local.cert_provided ? [local.listener.http_redirect, local.listener.https, local.listener.https_redirect] : local.normalized_listeners
 }
 
 resource "aws_lb_listener" "http_redirects" {
