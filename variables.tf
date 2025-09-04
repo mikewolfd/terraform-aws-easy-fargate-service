@@ -354,6 +354,37 @@ variable "service_fqdn" {
   default     = ""
 }
 
+variable "service_aliases" {
+  type        = list(string)
+  description = "Optional; Additional DNS aliases for the CloudFront distribution. If non-empty, used instead of single service_fqdn for distribution aliases."
+  default     = []
+}
+
+# CloudFront default cache behavior tuning
+variable "cloudfront_default_cache_compress" {
+  type        = bool
+  description = "Enable compression on default cache behavior"
+  default     = false
+}
+
+variable "cloudfront_default_cache_min_ttl" {
+  type        = number
+  description = "Minimum TTL (seconds) for default cache behavior"
+  default     = 0
+}
+
+variable "cloudfront_forward_cookies" {
+  type        = string
+  description = "Cookie forwarding policy for default cache behavior (none | whitelist | all)"
+  default     = "all"
+}
+
+variable "cloudfront_forward_query_string" {
+  type        = bool
+  description = "Forward query strings in default cache behavior"
+  default     = true
+}
+
 # CloudFront
 variable "use_cloudfront" {
   type        = bool

@@ -1,6 +1,6 @@
 resource "aws_cloudfront_distribution" "distribution" {
   count           = var.use_cloudfront ? var.enable_load_balancer ? 1 : 0 : 0
-  aliases         = var.service_fqdn == "" ? [] : [var.service_fqdn]
+  aliases         = length(var.service_aliases) > 0 ? var.service_aliases : (var.service_fqdn == "" ? [] : [var.service_fqdn])
   comment         = var.family
   enabled         = true
   is_ipv6_enabled = true
@@ -43,13 +43,15 @@ resource "aws_cloudfront_distribution" "distribution" {
     allowed_methods        = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
     cached_methods         = ["GET", "HEAD"]
     target_origin_id       = var.family
+    compress               = var.cloudfront_default_cache_compress
+    min_ttl                = var.cloudfront_default_cache_min_ttl
     viewer_protocol_policy = "redirect-to-https"
     forwarded_values {
       cookies {
-        forward = "all"
+        forward = var.cloudfront_forward_cookies
       }
       headers      = concat(["Host"], var.cloudfront_whitelist_forwarded_headers)
-      query_string = true
+      query_string = var.cloudfront_forward_query_string
     }
   }
   viewer_certificate {
