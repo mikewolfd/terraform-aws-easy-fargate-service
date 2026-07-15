@@ -479,3 +479,12 @@ variable "iam_role_permissions_boundary" {
   type        = string
   default     = null
 }
+variable "capacity_provider_strategy" {
+  description = "Optional; Capacity provider strategy entries (e.g. FARGATE_SPOT). Empty list keeps launch_type FARGATE (on-demand); launch_type and capacity providers are mutually exclusive."
+  type = list(object({
+    capacity_provider = string
+    weight            = number
+    base              = optional(number)
+  }))
+  default = []
+}

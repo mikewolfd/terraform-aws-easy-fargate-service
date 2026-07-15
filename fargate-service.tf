@@ -7,12 +7,21 @@ resource "aws_ecs_service" "fargate" {
   deployment_maximum_percent         = var.deployment_maximum_percent
   deployment_minimum_healthy_percent = var.deployment_minimum_healthy_percent
   platform_version                   = var.platform_version
-  launch_type                        = "FARGATE"
+  launch_type                        = length(var.capacity_provider_strategy) == 0 ? "FARGATE" : null
   health_check_grace_period_seconds  = var.enable_load_balancer ? 10 : null
   enable_execute_command             = var.enable_execute_command
   force_new_deployment               = true
   tags                               = var.tags_ecs_service_enabled ? merge(var.tags, var.tags_ecs, var.tags_ecs_service) : null
   wait_for_steady_state              = var.wait_for_steady_state
+
+  dynamic "capacity_provider_strategy" {
+    for_each = var.capacity_provider_strategy
+    content {
+      capacity_provider = capacity_provider_strategy.value.capacity_provider
+      weight            = capacity_provider_strategy.value.weight
+      base              = capacity_provider_strategy.value.base
+    }
+  }
 
   # Deployment Rollbacks
   dynamic "deployment_circuit_breaker" {
