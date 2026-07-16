@@ -16,6 +16,9 @@ output "alb_dns" {
 output "alb" {
   value = try(aws_lb.alb.0, null)
 }
+output "target_group" {
+  value = try(aws_lb_target_group.alb.0, null)
+}
 output "security_group_id" {
   value = aws_security_group.fargate.id
 }
