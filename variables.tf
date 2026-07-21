@@ -45,6 +45,26 @@ variable "enable_load_balancer" {
   default     = true
   description = "Enable or disable the creation of an ALB"
 }
+variable "create_alb" {
+  type        = bool
+  default     = true
+  description = "Optional; When true (the default) the module provisions its own ALB, listeners, and ALB security group. Set to false (while keeping enable_load_balancer true) to attach this service's target group to an existing shared ALB via `existing_https_listener_arn` instead."
+}
+variable "existing_https_listener_arn" {
+  type        = string
+  default     = ""
+  description = "Optional; ARN of an existing HTTPS listener on a shared ALB. Required when `create_alb` is false. A listener rule forwarding traffic with a host header of `service_fqdn` to this service's target group will be added to it."
+}
+variable "existing_alb_security_group_ids" {
+  type        = list(string)
+  default     = []
+  description = "Optional; Security group IDs attached to the existing shared ALB. Used when `create_alb` is false to allow ingress from the shared ALB to the Fargate tasks."
+}
+variable "existing_listener_rule_priority" {
+  type        = number
+  default     = null
+  description = "Optional; Priority of the host-header listener rule created on the shared ALB listener when `create_alb` is false. Default lets AWS assign the next available priority."
+}
 variable "alb_idle_timeout" {
   type        = number
   description = "Optional; Idle Timeout config for the ALB"

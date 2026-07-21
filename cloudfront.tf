@@ -22,7 +22,7 @@ resource "aws_cloudfront_distribution" "distribution" {
     }
   }
   origin {
-    domain_name = aws_lb.alb.0.dns_name
+    domain_name = local.effective_alb_dns_name
     origin_id   = var.family
     custom_origin_config {
       http_port              = 80

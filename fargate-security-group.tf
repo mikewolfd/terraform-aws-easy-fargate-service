@@ -29,7 +29,7 @@ resource "aws_security_group_rule" "fargate_egress" {
 #}
 
 resource "aws_security_group_rule" "fargate_ingress_alb" {
-  count                    = var.enable_load_balancer ? 1 : 0
+  count                    = local.create_alb ? 1 : 0
   type                     = "ingress"
   from_port                = var.container_port
   to_port                  = var.container_port
@@ -37,4 +37,15 @@ resource "aws_security_group_rule" "fargate_ingress_alb" {
   security_group_id        = aws_security_group.fargate.id
   source_security_group_id = aws_security_group.alb_ingress.0.id
   description              = "Allows ingress traffic to this container on port ${var.container_port} from the ALB"
+}
+
+resource "aws_security_group_rule" "fargate_ingress_shared_alb" {
+  count                    = local.attach_shared_alb ? length(var.existing_alb_security_group_ids) : 0
+  type                     = "ingress"
+  from_port                = var.container_port
+  to_port                  = var.container_port
+  protocol                 = "tcp"
+  security_group_id        = aws_security_group.fargate.id
+  source_security_group_id = var.existing_alb_security_group_ids[count.index]
+  description              = "Allows ingress traffic to this container on port ${var.container_port} from the shared ALB"
 }

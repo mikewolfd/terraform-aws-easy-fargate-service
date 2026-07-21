@@ -1,5 +1,7 @@
 resource "aws_ecs_service" "fargate" {
-  depends_on                         = [aws_lb.alb.0, aws_lb_target_group.alb.0]
+  # aws_lb_listener_rule.shared_alb: in shared-ALB mode, ECS rejects a service
+  # whose target group is not yet associated with a load balancer.
+  depends_on                         = [aws_lb.alb.0, aws_lb_target_group.alb.0, aws_lb_listener_rule.shared_alb]
   name                               = var.family
   cluster                            = "arn:aws:ecs:${local.region}:${local.account_id}:cluster/${var.cluster_name}"
   task_definition                    = aws_ecs_task_definition.fargate.arn

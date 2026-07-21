@@ -32,3 +32,7 @@ output "https_listener_arn" {
     null
   )
 }
+output "alb_security_group_id" {
+  description = "ID of the security group attached to the module-created ALB"
+  value       = try(aws_security_group.alb_ingress.0.id, null)
+}

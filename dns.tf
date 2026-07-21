@@ -4,9 +4,9 @@ resource "aws_route53_record" "dns" {
   name    = var.service_fqdn
   type    = "A"
   alias {
-    name                   = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].domain_name : aws_lb.alb.0.dns_name
+    name                   = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].domain_name : local.effective_alb_dns_name
     evaluate_target_health = false
-    zone_id                = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].hosted_zone_id : aws_lb.alb.0.zone_id
+    zone_id                = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].hosted_zone_id : local.effective_alb_zone_id
   }
   allow_overwrite = var.route53_allow_overwrite
 }
@@ -17,9 +17,9 @@ resource "aws_route53_record" "dns_ipv6" {
   name    = var.service_fqdn
   type    = "AAAA"
   alias {
-    name                   = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].domain_name : aws_lb.alb.0.dns_name
+    name                   = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].domain_name : local.effective_alb_dns_name
     evaluate_target_health = false
-    zone_id                = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].hosted_zone_id : aws_lb.alb.0.zone_id
+    zone_id                = var.use_cloudfront ? aws_cloudfront_distribution.distribution[0].hosted_zone_id : local.effective_alb_zone_id
   }
   allow_overwrite = var.route53_allow_overwrite
 }

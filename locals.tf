@@ -39,4 +39,9 @@ locals {
   additional_certificate_arns = try(slice(local.certificate_arns, 1, length(local.certificate_arns)), [])
   additional_certificate_objs = [for cert in local.additional_certificate_arns : { cert_arn = cert, cert_name = regex("[^/]+$", cert) }]
   listener_provided           = length(var.listeners) > 0
+  # Shared-ALB mode: enable_load_balancer keeps the target group + ECS
+  # attachment, while create_alb=false skips the dedicated ALB/listeners/SG
+  # and attaches to an existing listener instead (see alb-shared.tf).
+  create_alb        = var.enable_load_balancer && var.create_alb
+  attach_shared_alb = var.enable_load_balancer && !var.create_alb
 }

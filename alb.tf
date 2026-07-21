@@ -1,7 +1,7 @@
 
 
 resource "aws_lb" "alb" {
-  count              = var.enable_load_balancer ? 1 : 0
+  count              = local.create_alb ? 1 : 0
   name               = replace("${var.family}-alb", "_", "-") # Convert underscores to hyphens to support the ALB API
   internal           = local.is_internal
   load_balancer_type = "application"
@@ -23,12 +23,12 @@ resource "aws_lb" "alb" {
   tags = merge(var.tags, var.tags_alb)
 }
 resource "aws_wafregional_web_acl_association" "alb" {
-  count        = local.wafv1_regional ? var.enable_load_balancer ? 1 : 0 : 0
+  count        = local.wafv1_regional ? local.create_alb ? 1 : 0 : 0
   resource_arn = aws_lb.alb.0.arn
   web_acl_id   = local.waf_regional_identifier
 }
 resource "aws_wafv2_web_acl_association" "alb" {
-  count        = local.wafv2_regional ? var.enable_load_balancer ? 1 : 0 : 0
+  count        = local.wafv2_regional ? local.create_alb ? 1 : 0 : 0
   resource_arn = aws_lb.alb.0.arn
   web_acl_arn  = local.waf_regional_identifier
 }
