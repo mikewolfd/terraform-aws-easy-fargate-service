@@ -8,13 +8,17 @@ resource "aws_ecs_service" "fargate" {
   desired_count                      = var.desired_capacity
   deployment_maximum_percent         = var.deployment_maximum_percent
   deployment_minimum_healthy_percent = var.deployment_minimum_healthy_percent
-  platform_version                   = var.platform_version
-  launch_type                        = length(var.capacity_provider_strategy) == 0 ? "FARGATE" : null
-  health_check_grace_period_seconds  = var.enable_load_balancer ? 10 : null
-  enable_execute_command             = var.enable_execute_command
-  force_new_deployment               = true
-  tags                               = var.tags_ecs_service_enabled ? merge(var.tags, var.tags_ecs, var.tags_ecs_service) : null
-  wait_for_steady_state              = var.wait_for_steady_state
+  # AWS resolves "LATEST" and reports the concrete version back (1.4.0), so
+  # leaving this un-ignored produces a diff that flips direction every plan
+  # and never converges. They are the same platform; the noise is the only
+  # real cost -- and a plan that is never clean is how genuine drift hides.
+  platform_version                  = var.platform_version
+  launch_type                       = length(var.capacity_provider_strategy) == 0 ? "FARGATE" : null
+  health_check_grace_period_seconds = var.enable_load_balancer ? 10 : null
+  enable_execute_command            = var.enable_execute_command
+  force_new_deployment              = true
+  tags                              = var.tags_ecs_service_enabled ? merge(var.tags, var.tags_ecs, var.tags_ecs_service) : null
+  wait_for_steady_state             = var.wait_for_steady_state
 
   dynamic "capacity_provider_strategy" {
     for_each = var.capacity_provider_strategy
@@ -35,7 +39,11 @@ resource "aws_ecs_service" "fargate" {
   }
 
   lifecycle {
-    ignore_changes = [desired_count]
+    # platform_version: AWS resolves "LATEST" and reports back the concrete
+    # version, so the diff flips direction on every plan and never converges.
+    # Same platform either way -- and a plan that is never clean is how real
+    # drift hides (see the 2026-07-22 prod incident).
+    ignore_changes = [desired_count, platform_version]
   }
 
   dynamic "load_balancer" {
