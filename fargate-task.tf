@@ -66,6 +66,13 @@ resource "aws_ecs_task_definition" "fargate" {
   requires_compatibilities = ["FARGATE"]
   tags                     = merge(var.tags, var.tags_ecs, var.tags_ecs_task_definition)
 
+  lifecycle {
+    # Keep an active template revision available throughout replacement. The
+    # release workflow clones the family's latest active revision before it
+    # pins and deploys the selected image digest.
+    create_before_destroy = true
+  }
+
   dynamic "runtime_platform" {
     iterator = platform
     for_each = length(var.task_cpu_architecture) > 0 ? [var.task_cpu_architecture] : []

@@ -39,11 +39,15 @@ resource "aws_ecs_service" "fargate" {
   }
 
   lifecycle {
+    # Terraform owns the task-definition template, while the release workflow
+    # owns the active digest-pinned revision. Ignoring the service pointer keeps
+    # a later infrastructure apply from moving a running service back to the
+    # mutable image alias recorded in Terraform's template.
     # platform_version: AWS resolves "LATEST" and reports back the concrete
     # version, so the diff flips direction on every plan and never converges.
     # Same platform either way -- and a plan that is never clean is how real
     # drift hides (see the 2026-07-22 prod incident).
-    ignore_changes = [desired_count, platform_version]
+    ignore_changes = [desired_count, platform_version, task_definition]
   }
 
   dynamic "load_balancer" {
